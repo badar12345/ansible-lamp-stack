@@ -1,0 +1,44 @@
+---
+# roles/mariadb/tasks/main.yml
+
+- name: Install MariaDB server and dependencies
+  yum:
+    name:
+      - mariadb-server
+      - python3-PyMySQL  # Required for Ansible MySQL modules
+    state: present
+
+- name: Start and enable MariaDB
+  service:
+    name: mariadb
+    state: started
+    enabled: yes
+
+# Create an Ansible admin user for DB tasks
+- name: Create MariaDB admin user for Ansible
+  community.mysql.mysql_user:
+    name: ansible_admin
+    password: ansible_pass
+    priv: "*.*:ALL,GRANT"
+    host: localhost
+    state: present
+    login_user: root
+    login_unix_socket: /var/lib/mysql/mysql.sock  # Allows root login via socket
+
+- name: Create application database
+  community.mysql.mysql_db:
+    name: myappdb
+    state: present
+    login_user: ansible_admin
+    login_password: ansible_pass
+
+- name: Create application DB user
+  community.mysql.mysql_user:
+    name: myappuser
+    password: myapppass
+    priv: "myappdb.*:ALL"
+    host: "%"
+    state: present
+    login_user: ansible_admin
+    login_password: ansible_pass
+

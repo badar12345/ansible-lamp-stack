@@ -1,0 +1,17 @@
+---
+- name: Deploy PHP app
+  copy:
+    dest: /var/www/html/index.php
+    content: |
+      <?php
+      $conn = new mysqli('localhost', 'myappuser', 'myapppassword', 'myappdb');
+      if ($conn->connect_error) {
+          die("Connection failed: " . $conn->connect_error);
+      }
+      echo "<h1>LAMP Stack Deployed by Ansible!</h1>";
+      echo "<p>Database connection successful.</p>";
+      ?>
+    owner: apache
+    group: apache
+    mode: '0644'
+

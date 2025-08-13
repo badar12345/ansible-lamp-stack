@@ -1,0 +1,9 @@
+---
+- name: Restart Apache
+  service:
+    name: httpd
+    state: restarted
+
+- name: Reload firewall
+  command: firewall-cmd --reload
+

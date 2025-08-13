@@ -1,0 +1,34 @@
+---
+- name: Enable AppStream repo
+  command: subscription-manager repos --enable=rhel-9-for-x86_64-appstream-rpms
+  register: repo_result
+  failed_when: false
+  changed_when: "'enabled' in repo_result.stdout"
+
+- name: Install Apache and PHP
+  yum:
+    name:
+      - httpd
+      - php
+      - php-mysqlnd
+    state: present
+
+- name: Deploy Apache config from template
+  template:
+    src: apache.conf.j2
+    dest: /etc/httpd/conf.d/custom.conf
+  notify: Restart Apache
+
+- name: Allow HTTP in firewall
+  ansible.posix.firewalld:
+    service: http
+    permanent: yes
+    state: enabled
+  notify: Reload firewall
+
+- name: Start and enable Apache
+  service:
+    name: httpd
+    state: started
+    enabled: yes
+
